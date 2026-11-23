@@ -6,7 +6,9 @@
 
 **这不是又一个手柄映射器 —— 这是 Joy-Con 2 在 Windows 上的完全体。**
 
-[![Version](https://img.shields.io/badge/Version-1.1-brightgreen?style=for-the-badge)](./README.md)
+**WinJoyCon2-Plus，堂堂登场！**
+
+[![Version](https://img.shields.io/badge/Version-1.2-brightgreen?style=for-the-badge)](./README.md)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=for-the-badge&logo=windows)](https://www.microsoft.com/windows)
 [![Controller](https://img.shields.io/badge/Controller-Joy--Con%202-E6007D?style=for-the-badge)](https://www.nintendo.com/us/store/products/joy-con-2/)
 [![Protocol](https://img.shields.io/badge/Transport-USB%2FIP-28A745?style=for-the-badge)](https://en.wikipedia.org/wiki/USB_over_IP)
@@ -36,9 +38,20 @@
 - Windows 原生滚轮一格跳三行、生硬顿挫 —— 我们用**亚格精度连续滚动 + 力度平方曲线**，做到了比真鼠标还丝滑、轻推慢滚满推快滚的模拟量手感。
 - NS2 陀螺仪只在个别游戏里当辅助 —— 我们做成了**银河式陀螺仪鼠标**，全系统通用，漂移了一键回中。
 
-**这是把游戏主机的硬件，做成了 PC 上真正通用的输入设备。**
+**这是把游戏主机的硬件，做成了 PC 上真正通用的输入设备。走的就是这条路。**
 
-## 1.1 版本新特性
+## v1.2，堂堂更新！
+
+### 🌀 陀螺仪模拟器兼容热切换
+- **不同模拟器对陀螺仪重复帧的积分方式不同**：Ryujinx 需要每帧带真值，Eden 需要清除重复帧。
+- **陀螺仪设置页新增「模拟器兼容」下拉框**：`Ryujinx（默认）` / `Eden`，**切换立即生效，无需重连手柄或重启程序**。
+- 体感太快 → 选 Eden；体感正常/太慢 → 保持 Ryujinx。设置自动持久化。
+
+### 🛡 已验证与未支持的运行环境
+- ✅ **已测试**：Ryujinx 1.3.3、Eden（Stable / Nightly）——手柄按键、摇杆、HD 震动、陀螺仪均正常。
+- ❌ **暂不支持**：Steam 直连、NS PC 移植 / 转译游戏（nspc 等）。这些环境尚未验证，可能出现兼容性问题。
+
+> 两个模拟器请勿**同时占用同一只手柄**——与真实 USB 手柄一样，设备同一时间只能被一个模拟器独占；同时连接会导致后连者抢占、先连者按键错位，重连即可恢复。
 
 ### 🔀 分开连接模式：陌生手柄也能认清左右
 - **陌生 Joy-Con 2 首次使用，必须手动选择左 / 右分开连接**：先连左手就认作左、先连右手就认作右，从源头杜绝左右混淆。
@@ -51,11 +64,12 @@
 - **检测不到 USB/IP 时，直接提供「一键安装」按钮**，不必再翻文档、找路径。
 - **安装按钮常驻界面**：即使误删了 USB/IP，也能随时点一下重装，永不抓瞎。
 
-> 版本号：**1.1**。以上为本次更新的重点。
-
 ## 核心能力
 
 ### 🎮 忠实桥接
+
+**Joy-Con 2，堂堂桥接！** 一只 Joy-Con 2 进去，一只 Joy-Con 1 出来，模拟器毫无察觉。
+
 - 把 **Joy-Con 2（BLE）** 桥接为 **Switch 1 的 Joy-Con 1**（VID `057E` / PID `2006`·`2007`）
 - Ryujinx / Eden 等只认 JC1 的模拟器直接可用，识别为**左右分体**而非 Pro
 - 摇杆照 viiper 方案标定：center 2048 / 行程 2047 / 物理拉伸 900，回中精准、推满到边
@@ -63,6 +77,9 @@
 - 一键并发连接双柄 + 断线重连 + 幽灵设备自动清理
 
 ### 🖱 光学鼠标模式（超越 NS2 官方）
+
+**光学鼠标，堂堂切换！** 手柄一放平，它就成了一只能滚能点、推得越狠滚得越快的鼠标。
+
 - **双柄独立**：左右手柄各自是独立鼠标，系统原生叠加，可单独或同时开启
 - 光标走光学传感器原生通道，跟手无延迟
 - **力度滚轮**：推得越狠滚得越快，平方曲线低速细腻、高速畅快；亚格精度滚动，比 Windows 原生滚轮丝滑得多
@@ -70,6 +87,9 @@
 - 全按键可自定义映射：左/右键、中键、前进/后退侧键、滚轮、光标回中
 
 ### 🌀 陀螺仪鼠标（把马力欧银河搬进 Windows）
+
+**银河手感，堂堂模拟！** 手腕一转，光标便走 —— 银河的手感搬进了 Windows 桌面。
+
 - **角速度积分式**光标控制 —— 超级马力欧银河 NS 版的体感逻辑，全系统通用
 - 绕竖直轴转动 = 水平移动，绕长轴俯仰 = 垂直移动，停手即停
 - 灵敏度、X/Y 反转独立可调，默认已按银河手感标定
@@ -77,11 +97,17 @@
 - 完美支持 FPS 精细瞄准、桌面浏览、任何需要指针的场景
 
 ### ⚙ 宏系统
+
+**宏指令，堂堂触发！** 一键按下，串好的动作便逐帧还原，无需再手忙脚乱。
+
 - C 键 + SL/SR 触发宏，四个侧键各绑一套
 - GUI 内录制 / 保存 / 开关，宏与按键配置全部持久化，重启不丢
 - 双手柄模式一键同步切换：手柄 / 鼠标 / 陀螺仪
 
 ### 🌐 体验细节
+
+**细节，堂堂打磨！** 每个按钮想怎么配就怎么配，配完立刻生效，重启也不丢。
+
 - **中英双语界面**，右上角一键切换
 - 最小化到托盘、托盘右键快速切模式、关闭即干净退出
 - 页面内跳转的设置面板、可滚动布局、内置使用说明
@@ -89,11 +115,11 @@
 
 ## 安装与使用
 
-1. 安装 [USB/IP](https://github.com/cezanne/usbip-win)（本机路径 `C:\Program Files\USBip\usbip.exe`）；**1.1 起若未检测到，程序内可一键安装**
+1. 安装 [USB/IP](https://github.com/cezanne/usbip-win)（本机路径 `C:\Program Files\USBip\usbip.exe`）；**1.1 起若未检测到，程序内可一键安装** —— **USB/IP，堂堂安装！**
 2. 下载 Release 中的 `WinJoyCon2-Plus.exe`（或按下方命令自行构建）
-3. **首次启动会弹出使用须知**；陌生手柄请先按提示**手动分开连接左 / 右**，程序会记住左右（KnownSides），此后即可「一键连接」
+3. **首次启动会弹出使用须知**；陌生手柄请先按提示**手动分开连接左 / 右**，程序会记住左右（KnownSides），此后即可「一键连接」—— **双手柄，堂堂连接！**
 4. 右上角切换 中文 / English；设置面板里开启你想要的模式
-5. 开始享受 —— 你会再也回不去普通手柄了
+5. 开始享受 —— 你会再也回不去普通手柄了。**杰作，堂堂享用！**
 
 ## 从源码构建
 
@@ -117,18 +143,22 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed \
 
 需要 Python 3.10+（`pip install bleak pynput pyqt5`）与 Windows 10/11。
 
+**源码，堂堂构建！** 一条命令，一个 exe，绿色便携，双击即用。
+
 ## 致谢
 
 本项目站在以下先行者的工作之上，谨致谢意：
 
-- **Joy2Win** —— 本项目的前身与起点，原始的 Joy-Con 2 → 虚拟 Joy-Con 1（USB/IP）桥接实现来源于它
-- [XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge)（新合力胜 Pro2 Bridge，`source/final-three-in-one`）：参考了其内置的 usbip-win2 v0.9.7.7 USB/IP 安装包与运行时定位思路
+- [Joy2Win](https://github.com/Logan-Gaillard/Joy2Win) —— 本项目的前身与起点：**GUI 的地基**与**连接手柄的实现**均来自它
+- [XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge)（`source/final-three-in-one`）：在**各个方面**都为本项目提供了宝贵参考，包括内置 usbip-win2 v0.9.7.7 的 USB/IP 安装包与运行时定位思路
 - [cezanne/usbip-win](https://github.com/cezanne/usbip-win)（usbip-win2）：提供 Windows 上的 USB/IP 驱动
 - [Alia5/VIIPER](https://github.com/Alia5/ViGEmBus)：摇杆标定方案的成熟实现
 - [ndeadly/switch2_controller_research](https://github.com/ndeadly/switch2_controller_research) 与 SDL `SDL_hidapi_switch2`：协议研究成果
 - 灵感来自任天堂的硬件工程，以及《超级马力欧银河》那套令人惊叹的陀螺仪交互
 
-**堂堂正正地开源！为所有想把 JC2 用到极致的人而造。**
+**先行者，堂堂致谢！** 没有这些先行者，就没有今天这个项目。
+
+**WinJoyCon2-Plus，堂堂开源！** 为所有想把 JC2 用到极致的人而造。
 
 ### 免责与致敬声明
 
@@ -148,6 +178,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed \
 
 **This is not another gamepad mapper — it is the complete form of the Joy-Con 2 on Windows.**
 
+**WinJoyCon2-Plus, grandly arriving!**
+
 > **English** · [中文](#why-it-is-different)
 
 ### Why it is different?
@@ -162,9 +194,20 @@ The result is a control system that **surpasses the NS2 console itself and Windo
 - Windows native scroll jumps 3 lines per notch, stiff and jarring. We built **sub-notch continuous scrolling with a squared force curve** — smoother than a real mouse, slow when you nudge, fast when you push.
 - NS2 limits gyro to a few games. We built a **Galaxy-style gyro mouse** — system-wide, with one-click re-centering when it drifts.
 
-**This turns console hardware into a truly universal PC input device.**
+**This turns console hardware into a truly universal PC input device. This path, grandly chosen!**
 
-### What's New in 1.1
+### v1.2, grandly updated!
+
+#### 🌀 Hot-swappable gyro emulator compatibility
+- **Different emulators integrate repeated gyro frames differently**: Ryujinx needs real values on every frame; Eden needs duplicate frames cleared.
+- **New "Emulator compatibility" dropdown in gyro settings**: `Ryujinx (default)` / `Eden` — **takes effect instantly, no reconnect or restart needed**.
+- Gyro too fast → pick Eden; normal/too slow → keep Ryujinx. Setting persists automatically.
+
+#### 🛡 Verified and unsupported environments
+- ✅ **Tested**: Ryujinx 1.3.3, Eden (Stable / Nightly) — buttons, sticks, HD rumble, gyro all work.
+- ❌ **Not yet supported**: Steam direct connection, NS PC ports / translation games (nspc etc.). Unverified; compatibility issues may occur.
+
+> Please do **not** let two emulators occupy the same controller at once — just like a real USB controller, a device can be owned by only one emulator at a time. Connecting both makes the later one take over and the earlier one's buttons misalign; reconnect to recover.
 
 #### 🔀 Separate connection mode: even unfamiliar controllers know left from right
 - **An unfamiliar Joy-Con 2 must be connected manually as left or right on first use**: whichever you pair first is registered as that side, eliminating left/right confusion at the source.
@@ -177,23 +220,62 @@ The result is a control system that **surpasses the NS2 console itself and Windo
 - **If USB/IP is not detected, a one-click "Install" button is right there** — no more hunting through docs and paths.
 - **The install button stays available at all times**: even if USB/IP is accidentally removed, one click reinstalls it.
 
-> Version: **1.1**. The above are the highlights of this release.
-
 ### Core features
 
-- 🎮 **Faithful bridging**: Joy-Con 2 (BLE) → virtual Joy-Con 1 (`057E`/`2006`·`2007`), works in Ryujinx/Eden, split L/R, viiper stick calibration, HD rumble + IMU + all buttons.
-- 🖱 **Optical mouse mode (beyond NS2)**: two independent mice, optical sensor cursor, **force-based scroll** with sub-notch smoothness, **4 DPI levels** (800/1600/3200/6400) via Plus/Minus, fully remappable buttons.
-- 🌀 **Gyro mouse (Super Mario Galaxy on Windows)**: angular-velocity cursor control, system-wide, tunable sensitivity + axis inversion, **stick-press re-centers cursor**.
-- ⚙ **Macro system**: C+SL/SR triggers, four bindable side keys, record/save in GUI, persistent config.
-- 🌐 **Polish**: **bilingual UI (Chinese/English)**, tray minimize + quick mode switch, scrollable in-page settings, built-in help.
+#### 🎮 Faithful bridging
+
+**Joy-Con 2, grandly bridging!** A Joy-Con 2 goes in, a Joy-Con 1 comes out — the emulator never notices.
+
+- Joy-Con 2 (BLE) → virtual Joy-Con 1 (`057E` / `2006`·`2007`)
+- Works in Ryujinx/Eden as **split left/right**, not a Pro controller
+- viiper stick calibration: center 2048 / travel 2047 / physical stretch 900
+- HD Rumble 2, 6-axis IMU, all buttons — byte-for-byte faithful
+- Concurrent dual connect + auto-reconnect + ghost device cleanup
+
+#### 🖱 Optical mouse mode (beyond NS2)
+
+**Optical mouse, grandly switching!** Lay it flat and it becomes a mouse that clicks, scrolls, and scrolls faster the harder you push.
+
+- **Two independent mice**: each Joy-Con is its own mouse, natively composited by the OS
+- Cursor driven by the optical sensor's native channel — zero added latency
+- **Force-based scroll**: squared curve, fine at low speed, fast when pushed; sub-notch smoothness
+- **4 DPI levels**: 800 / 1600 / 3200 / 6400 via Plus/Minus
+- Fully remappable: left/right/middle, forward/back side keys, scroll, cursor-centering
+
+#### 🌀 Gyro mouse (Super Mario Galaxy on Windows)
+
+**Galaxy feel, grandly simulating!** A turn of the wrist moves the cursor — Galaxy's feel, brought to the Windows desktop.
+
+- **Angular-velocity** cursor control — Galaxy-style motion logic, system-wide
+- Rotate about the vertical axis = horizontal; pitch about the long axis = vertical; stops when you stop
+- Sensitivity and X/Y inversion independently tunable, pre-calibrated to the Galaxy feel
+- **Stick press = cursor back to screen center**, instantly
+- Perfect for FPS aiming, desktop browsing, anything needing a pointer
+
+#### ⚙ Macro system
+
+**Macros, grandly triggering!** One key press replays the whole recorded sequence, frame by frame.
+
+- C + SL/SR triggers, one macro per side key (four total)
+- Record / save / toggle in the GUI; macros and mappings all persisted
+- Sync all controllers to one mode: gamepad / mouse / gyro
+
+#### 🌐 Polish
+
+**Details, grandly polished!** Every button maps the way you want it, effective instantly, persistent across restarts.
+
+- **Bilingual UI** (Chinese/English), switch at top-right
+- Minimize to tray, tray menu for quick mode switch, clean exit on close
+- In-page settings, scrollable layout, built-in help
+- All customizations applied instantly and written to disk
 
 ### Install
 
-1. Install [USB/IP](https://github.com/cezanne/usbip-win) — **as of 1.1, the app offers a one-click install if it is not detected**
+1. Install [USB/IP](https://github.com/cezanne/usbip-win) — **as of 1.1, the app offers a one-click install if it is not detected** — **USB/IP, grandly installing!**
 2. Grab `WinJoyCon2-Plus.exe` from Releases (or build from source below)
-3. **A usage guide appears on first launch**; for an unfamiliar controller, **connect left/right manually** as prompted — the app remembers the sides (KnownSides), after which "Connect Both" works instantly
+3. **A usage guide appears on first launch**; for an unfamiliar controller, **connect left/right manually** as prompted — the app remembers the sides (KnownSides), after which "Connect Both" works instantly — **Both Joy-Con, grandly connecting!**
 4. Switch language at top-right, enable your favorite mode in settings
-5. Enjoy — you'll never go back to a normal controller
+5. Enjoy — you'll never go back to a normal controller. **A masterpiece, grandly enjoying!**
 
 ### Build from source
 
@@ -218,18 +300,22 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed \
 
 Requires Windows 10/11 and Python 3.10+.
 
+**Source code, grandly building!** One command, one exe, portable and ready to double-click.
+
 ### Credits
 
 This project stands on the shoulders of the following prior work — with thanks:
 
-- **Joy2Win** — the predecessor and starting point of this project; the original Joy-Con 2 → virtual Joy-Con 1 (USB/IP) bridge originated there
-- [XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge) (`source/final-three-in-one`): we referenced its bundled usbip-win2 v0.9.7.7 USB/IP installer and its approach to locating the runtime.
+- [Joy2Win](https://github.com/Logan-Gaillard/Joy2Win) — the predecessor and starting point of this project: both the **foundation of the GUI** and the **controller connection implementation** come from it
+- [XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge) (`source/final-three-in-one`): provided valuable reference across **every aspect** of this project, including its bundled usbip-win2 v0.9.7.7 USB/IP installer and its approach to locating the runtime.
 - [cezanne/usbip-win](https://github.com/cezanne/usbip-win) (usbip-win2): USB/IP driver for Windows.
 - [Alia5/VIIPER](https://github.com/Alia5/ViGEmBus): mature stick-calibration implementation.
 - [ndeadly/switch2_controller_research](https://github.com/ndeadly/switch2_controller_research) and SDL `SDL_hidapi_switch2`: protocol research.
 - Inspired by Nintendo's hardware engineering and the wonderful gyro interaction of Super Mario Galaxy.
 
-**Proudly open-sourced! Built for everyone who wants to push the JC2 to its absolute limit.**
+**Pioneers, grandly thanking!** Without these pioneers, this project would not exist today.
+
+**WinJoyCon2-Plus, grandly open-sourced!** — with dignity and confidence. Built for everyone who wants to push the JC2 to its absolute limit.
 
 ### Disclaimer & Tribute
 
