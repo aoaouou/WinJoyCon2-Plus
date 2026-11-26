@@ -62,57 +62,6 @@ def _clamp(v):
     return -INT16_MAX if v < -INT16_MAX else (INT16_MAX if v > INT16_MAX else v)
 
 
-# ── 模拟器兼容模式（热切换）──────────────────────────────────────────────
-# "ryujinx"（默认）：缓存帧原样带 gyro。Ryujinx 按实际帧间隔积分，正常。
-# "eden"：缓存帧 gyro 清零。Eden 按固定 dt 积分，避免重复帧多算。
-# 运行时可随时切换，立即生效（get 每次读模块变量），并持久化到 config.ini。
-_IMU_COMPAT_MODE = "ryujinx"
-
-
-def get_imu_compat_mode() -> str:
-    return _IMU_COMPAT_MODE
-
-
-def set_imu_compat_mode(mode: str, persist: bool = True):
-    global _IMU_COMPAT_MODE
-    if mode not in ("ryujinx", "eden"):
-        return
-    _IMU_COMPAT_MODE = mode
-    if persist:
-        try:
-            import configparser
-            from app_paths import config_path
-            import os
-            p = config_path()
-            cp = configparser.ConfigParser()
-            if os.path.exists(p):
-                cp.read(p, encoding="utf-8")
-            if "Controller" not in cp:
-                cp["Controller"] = {}
-            cp["Controller"]["imu_compat_mode"] = mode
-            with open(p, "w", encoding="utf-8") as f:
-                cp.write(f)
-        except Exception:
-            pass
-
-
-def load_imu_compat_mode():
-    """启动时从 config.ini 读取模式（不写盘）。"""
-    try:
-        import configparser
-        from app_paths import config_path
-        import os
-        p = config_path()
-        cp = configparser.ConfigParser()
-        if os.path.exists(p):
-            cp.read(p, encoding="utf-8")
-            m = cp.get("Controller", "imu_compat_mode", fallback="ryujinx").strip().lower()
-            if m in ("ryujinx", "eden"):
-                set_imu_compat_mode(m, persist=False)
-    except Exception:
-        pass
-
-
 # ── 0x30 报告的 IMU 填充：3 组同值（协议标准）──────────────────────────────
 # 真机与 SDL/Ryujinx 的标准模型：一帧 15ms 带 3 组采样（0/5/10ms），
 # 主机按 5ms×3 积分 = 15ms，所以 3 组都填当前真值是正确做法。
@@ -122,7 +71,11 @@ def load_imu_compat_mode():
 
 
 def imu(side, raw6):
-    """(ax,ay,az,gx,gy,gz) JC2 原始值 -> JC1 报告 6 元组。"""
+    """(ax,ay,az,gx,gy,gz) JC2 原始值 -> JC1 报告 6 元组。
+
+    ★ 仅旧 USB/IP 路径使用（vjoy_out）：输出 JC1 wire raw 值。
+      HIDMaestro 路径请用 imu_semantic()，不要走这里。
+    """
     ax, ay, az, gx, gy, gz = (int(v) for v in raw6)
 
     # 解出的 report 值
@@ -144,3 +97,23 @@ def imu(side, raw6):
 
     return (_clamp(ax_r), _clamp(ay_r), _clamp(az_r),
             _clamp(gx_r), _clamp(gy_r), _clamp(gz_r))
+
+
+# ── HIDMaestro 路径：JC2 raw -> 语义 (g / dps) ──────────────────────────
+# 完全按 profile 原生：stateBlock 的 accelGX/GY/GZ、gyroDpsX/Y/Z 就是
+# **物理轴语义值**，profile 自己的 scale（accel×4096、gyro×13371/936）与
+# negate 标志负责换算成真机 wire 并处理符号。
+# 所以这里只做唯一一件事：单位换算（raw -> g / dps）。不做轴向重排、
+# 不做取负——那会与 profile 的映射叠加成二次变换（姿态会立起来）。
+ACCEL_RAW_PER_G = 4096.0        # 与 profile accelG* scale 一致
+GYRO_RAW_PER_DPS = 16.384       # JC2/NS2 IMU 量纲（Pro2 实证）
+
+
+def imu_semantic(side, raw6):
+    """(ax,ay,az,gx,gy,gz) JC2 原始值 -> 物理轴语义 (accel g, gyro dps)。
+
+    纯单位换算。轴向与符号全部交给 profile（它能原生处理）。
+    """
+    ax, ay, az, gx, gy, gz = (int(v) for v in raw6)
+    return (ax / ACCEL_RAW_PER_G, ay / ACCEL_RAW_PER_G, az / ACCEL_RAW_PER_G,
+            gx / GYRO_RAW_PER_DPS, gy / GYRO_RAW_PER_DPS, gz / GYRO_RAW_PER_DPS)

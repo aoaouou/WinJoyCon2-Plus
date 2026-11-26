@@ -39,7 +39,7 @@ class ControllerPair:
     pair_id: int = 0
     left: JoyConInfo = field(default_factory=lambda: JoyConInfo(side="Left"))
     right: JoyConInfo = field(default_factory=lambda: JoyConInfo(side="Right"))
-    gamepad: Optional[object] = None    # VirtualJoyCon1
+    gamepad: Optional[object] = None    # HidMaestroJoyCon2（HIDMaestro 输出层）
     mode: ControllerMode = ControllerMode.DISCONNECTED
     led_player: int = 1
     # joycon1 输出模式下要决定建左手柄还是右手柄
@@ -110,30 +110,19 @@ class ControllerManager:
                 )
             return
 
-        # ---- 输出层：只做虚拟 Joy-Con 1（USB/IP 057E:2006 / 057E:2007）----
-        #
-        # 接口与 VX360Gamepad 完全一致，所以上层 press_button /
-        # left_joystick / update 一行都不用改。
+        # ---- 输出层（唯一形态：HIDMaestro 独立 Joy-Con 1）----
+        # 接口与 VX360Gamepad 一致，上层 press_button / left_joystick /
+        # update 一行都不用改。PID 2006/2007，平台自动组合，全平台兼容。
         try:
-            from virtual.vjoy_out import VirtualJoyCon1
-            # 这只 pair 当前接的是哪一侧：只接右手就建右手柄，
-            # 两只都接（双持）就建两只。
-            l_ok = getattr(pair.left, "is_connected", False)
-            r_ok = getattr(pair.right, "is_connected", False)
-            if l_ok and r_ok:
-                side = "both"
-            elif r_ok:
-                side = "right"
-            else:
-                side = "left"
-            pair.gamepad_side = side
-            pair.gamepad = VirtualJoyCon1(side=side)
-            _lg_info(f"输出：虚拟 Joy-Con 1（{side}）")
-            print(f"[输出] 虚拟 Joy-Con 1（{side}）", flush=True)
+            from virtual.hidmaestro_out import HidMaestroJoyCon2
+            pair.gamepad_side = "both"
+            pair.gamepad = HidMaestroJoyCon2(side="both")
+            _lg_info("输出：独立 Joy-Con 1（057E:2006/2007，HIDMaestro）")
+            print("[输出] 独立 Joy-Con 1（057E:2006/2007，HIDMaestro）", flush=True)
             return
         except Exception as exc:  # noqa: BLE001
-            _lg_error(f"虚拟 Joy-Con 1 初始化失败: {exc}")
-            print(f"[输出] Joy-Con 1 初始化失败: {exc}", flush=True)
+            _lg_error(f"输出设备初始化失败: {exc}")
+            print(f"[输出] 初始化失败: {exc}", flush=True)
             raise
     
     def register_callback(self, callback: Callable):

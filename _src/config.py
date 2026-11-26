@@ -36,9 +36,6 @@ class Config:
         "srl_mapping": "",      # SR Left mapping (empty = unmapped)
         "slr_mapping": "",      # SL Right mapping (empty = unmapped)
         "srr_mapping": "",      # SR Right mapping (empty = unmapped)
-        # 输出模式：xgip = 虚拟 Xbox 360（原版行为）
-        #           joycon1 = 虚拟 Joy-Con 1（057E:2006 / 057E:2007）
-        "output_mode": "joycon1",
     }
 
     def __new__(cls, config_path=_cfg_path()):
@@ -95,9 +92,6 @@ class Config:
             self.srl_mapping = controller_section.get('srl_mapping', self.srl_mapping)
             self.slr_mapping = controller_section.get('slr_mapping', self.slr_mapping)
             self.srr_mapping = controller_section.get('srr_mapping', self.srr_mapping)
-            # 输出模式：xgip（原版 Xbox360）/ joycon1（虚拟 Joy-Con 1）
-            self.output_mode = str(
-                controller_section.get('output_mode', self.output_mode)).strip().lower()
         else:
             print(f"Section 'Controller' not found in {self._config_path}. Using default values.")
             self._init_defaults()
@@ -129,5 +123,73 @@ class Config:
             "srl_mapping": self.srl_mapping,
             "slr_mapping": self.slr_mapping,
             "srr_mapping": self.srr_mapping,
-            "output_mode": self.output_mode,
         }
+
+
+# ── 左右记忆 / 首次须知（原 usbip_setup.py，USB/IP 删除后迁来）──────────
+def get_known_sides() -> dict:
+    """读取 config.ini [KnownSides] → {'left': mac, 'right': mac}。"""
+    out = {}
+    try:
+        cp = configparser.ConfigParser()
+        p = _cfg_path()
+        if os.path.exists(p):
+            cp.read(p, encoding="utf-8")
+            if "KnownSides" in cp:
+                for side in ("left", "right"):
+                    out[side] = cp["KnownSides"].get(side, "").strip()
+    except Exception:
+        pass
+    return out
+
+
+def sides_calibrated() -> bool:
+    """左右都已记忆 → 允许一键连接。"""
+    ks = get_known_sides()
+    return bool(ks.get("left")) and bool(ks.get("right"))
+
+
+def reset_known_sides() -> tuple:
+    """清空左右记忆与首次须知标志（纠正用）。返回 (成功, 说明)。"""
+    try:
+        cp = configparser.ConfigParser()
+        p = _cfg_path()
+        if not os.path.exists(p):
+            return False, f"配置文件不存在：{p}"
+        cp.read(p, encoding="utf-8")
+        removed = "KnownSides" in cp
+        if removed:
+            cp.remove_section("KnownSides")
+        if "General" not in cp:
+            cp["General"] = {}
+        cp["General"]["first_run_done"] = "0"
+        with open(p, "w", encoding="utf-8") as f:
+            cp.write(f)
+        return True, f"已清空左右记忆（{'有记录被移除' if removed else '原本就没有记录'}）\n{p}"
+    except Exception as exc:  # noqa: BLE001
+        return False, f"{type(exc).__name__}: {exc}"
+
+
+def first_run_done() -> bool:
+    try:
+        cp = configparser.ConfigParser()
+        p = _cfg_path()
+        if os.path.exists(p):
+            cp.read(p, encoding="utf-8")
+            if "General" in cp:
+                return cp["General"].get("first_run_done", "0").strip() == "1"
+    except Exception:
+        pass
+    return False
+
+
+def mark_first_run_done():
+    cp = configparser.ConfigParser()
+    p = _cfg_path()
+    if os.path.exists(p):
+        cp.read(p, encoding="utf-8")
+    if "General" not in cp:
+        cp["General"] = {}
+    cp["General"]["first_run_done"] = "1"
+    with open(p, "w", encoding="utf-8") as f:
+        cp.write(f)

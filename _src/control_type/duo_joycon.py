@@ -41,6 +41,10 @@ C_KEY_TARGETS = [
     ("RIGHT", Ns2Bit.RIGHT),
 ]
 C_KEY_MAP = dict(C_KEY_TARGETS)
+# 旧配置里 SL/SR 映射目标可能存的是 "L3"/"R3"（旧键名）。
+# JoyCon 上本来叫 LS/RS，这里补上别名，老配置无需迁移即可继续匹配。
+C_KEY_MAP["L3"] = Ns2Bit.LS
+C_KEY_MAP["R3"] = Ns2Bit.RS
 
 
 def get_default_controls():
@@ -54,7 +58,7 @@ def get_default_controls():
         "Left": {
             "ZL": Ns2Bit.ZL,
             "L": Ns2Bit.L,
-            "L3": Ns2Bit.LS,
+            "LS": Ns2Bit.LS,
             "Up": Ns2Bit.UP,
             "Down": Ns2Bit.DOWN,
             "Left": Ns2Bit.LEFT,
@@ -67,7 +71,7 @@ def get_default_controls():
         "Right": {
             "ZR": Ns2Bit.ZR,
             "R": Ns2Bit.R,
-            "R3": Ns2Bit.RS,
+            "RS": Ns2Bit.RS,
             "A": Ns2Bit.A,
             "B": Ns2Bit.B,
             "X": Ns2Bit.X,
@@ -398,10 +402,55 @@ def mouse_loop():
 mouse = Controller()
 
 
+def _screen_size():
+    """取**当前主屏**的像素尺寸（自适应任意分辨率/缩放）。
+
+    ★ 必须动态取，不能硬编码：用户屏幕可能是 2560x1600 / 1920x1080 / 4K。
+    ★ 不能用 pynput Controller.size —— 该对象没有 size 属性（实测
+      AttributeError），旧实现的异常被 except 吞掉，导致"回中心"静默失效。
+
+    取值优先级（先准后稳）：
+      1) Qt 的 primaryScreen —— 本程序是 Qt 应用，Qt 自己已处理 DPI 缩放，
+         拿到的一定是逻辑像素坐标系，与 pynput 的 position 一致。
+      2) Win32 GetSystemMetrics + SetProcessDPIAware —— 无 Qt 时回退。
+      3) 1920x1080 兜底（只为避免除零，不让功能崩）。
+    """
+    # ① Qt：GUI 应用最可靠，且与 pynput 坐标系一致
+    try:
+        from PyQt5.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is not None:
+            scr = app.primaryScreen()
+            if scr is not None:
+                g = scr.geometry()
+                if g.width() > 0 and g.height() > 0:
+                    return int(g.width()), int(g.height())
+    except Exception:
+        pass
+
+    # ② Win32（打开 DPI 感知后才是物理像素）
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        try:
+            u.SetProcessDPIAware()
+        except Exception:
+            pass
+        w = int(u.GetSystemMetrics(0))   # SM_CXSCREEN
+        h = int(u.GetSystemMetrics(1))   # SM_CYSCREEN
+        if w > 0 and h > 0:
+            return w, h
+    except Exception:
+        pass
+
+    # ③ 兜底
+    return 1920, 1080
+
+
 def _center_cursor():
     """把光标移到主屏幕中心（陀螺仪长时间累计漂移后一键归位）。"""
     try:
-        w, h = mouse.size
+        w, h = _screen_size()
         mouse.position = (w // 2, h // 2)
     except Exception:
         pass
@@ -645,7 +694,7 @@ async def update(pair_id: int = 0):
             if b.get("L"):       left_bits |= n.L
             if b.get("ZL"):      left_bits |= n.ZL
             if b.get("Minus"):   left_bits |= n.MINUS
-            if b.get("L3"):      left_bits |= n.LS
+            if b.get("LS"):      left_bits |= n.LS
             if b.get("Capture"): left_bits |= n.CAPTURE
             if b.get("SLL"):     left_bits |= n.SL_L
             if b.get("SRL"):     left_bits |= n.SR_L
@@ -660,7 +709,7 @@ async def update(pair_id: int = 0):
             if b.get("R"):       right_bits |= n.R
             if b.get("ZR"):      right_bits |= n.ZR
             if b.get("Plus"):    right_bits |= n.PLUS
-            if b.get("R3"):      right_bits |= n.RS
+            if b.get("RS"):      right_bits |= n.RS
             if b.get("Home"):    right_bits |= n.HOME
             if b.get("SLR"):     right_bits |= n.SL_R
             if b.get("SRR"):     right_bits |= n.SR_R

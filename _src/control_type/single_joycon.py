@@ -25,7 +25,7 @@ def get_default_controls():
             "0": {  # Vertical
                 "ZL": "LEFT_TRIGGER",
                 "L": None,  # Add L button mapping
-                "L3": None,
+                "LS": None,
                 "Up": None,
                 "Down": None,
                 "Left": None,
@@ -40,7 +40,7 @@ def get_default_controls():
             "0": {  # Vertical
                 "ZR": "RIGHT_TRIGGER",
                 "R": None,  # Add R button mapping
-                "R3": None,
+                "RS": None,
                 "A": None,
                 "B": None,
                 "X": None,
@@ -296,7 +296,7 @@ async def update(joycon, side, isInMouse, pair_id: int):
         if b.get("L"):        bits |= n.L
         if b.get("ZL"):       bits |= n.ZL
         if b.get("Minus"):    bits |= n.MINUS
-        if b.get("L3"):       bits |= n.LS
+        if b.get("LS"):       bits |= n.LS
         if b.get("Capture"):  bits |= n.CAPTURE
         if b.get("SLL"):      bits |= n.SL_L
         if b.get("SRL"):      bits |= n.SR_L
@@ -307,7 +307,7 @@ async def update(joycon, side, isInMouse, pair_id: int):
         if b.get("R"):        bits |= n.R
         if b.get("ZR"):       bits |= n.ZR
         if b.get("Plus"):     bits |= n.PLUS
-        if b.get("R3"):       bits |= n.RS
+        if b.get("RS"):       bits |= n.RS
         if b.get("Home"):     bits |= n.HOME
         if b.get("SLR"):      bits |= n.SL_R
         if b.get("SRR"):      bits |= n.SR_R
@@ -463,9 +463,32 @@ async def controller_traitement(joycon, side, data, pair_id: int):
             elif _a == mm.ACT_SCROLL_DOWN:
                 state['mouse'].scroll(0, -1)
             elif _a == mm.ACT_CENTER:
+                # 回屏幕中心。尺寸必须动态取（自适应任意分辨率/缩放）：
+                #   ① Qt primaryScreen（GUI 应用最准，与 pynput 坐标系一致）
+                #   ② Win32 GetSystemMetrics + DPI 感知
+                #   ③ 1920x1080 兜底
+                # 不能用 pynput Controller.size —— 该对象没有该属性。
                 try:
-                    w, h = state['mouse'].size
-                    state['mouse'].position = (w // 2, h // 2)
+                    w = h = 0
+                    try:
+                        from PyQt5.QtWidgets import QApplication
+                        _app = QApplication.instance()
+                        if _app is not None and _app.primaryScreen() is not None:
+                            _g = _app.primaryScreen().geometry()
+                            w, h = int(_g.width()), int(_g.height())
+                    except Exception:
+                        w = h = 0
+                    if w <= 0 or h <= 0:
+                        import ctypes
+                        _u = ctypes.windll.user32
+                        try:
+                            _u.SetProcessDPIAware()
+                        except Exception:
+                            pass
+                        w = int(_u.GetSystemMetrics(0))
+                        h = int(_u.GetSystemMetrics(1))
+                    if w > 0 and h > 0:
+                        state['mouse'].position = (w // 2, h // 2)
                 except Exception:
                     pass
 
