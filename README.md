@@ -1,6 +1,6 @@
 <div align="center">
 
-# WinJoyCon2-Plus v2.1
+# WinJoyCon2-Plus v2.2
 
 ### 把 Switch 2 的 Joy-Con 2，变成 PC 上无所不能的操控神器
 
@@ -8,7 +8,7 @@
 
 **WinJoyCon2-Plus，堂堂登场！**
 
-[![Version](https://img.shields.io/badge/Version-2.1-brightgreen?style=for-the-badge)](./README.md)
+[![Version](https://img.shields.io/badge/Version-2.2-brightgreen?style=for-the-badge)](./README.md)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=for-the-badge&logo=windows)](https://www.microsoft.com/windows)
 [![Controller](https://img.shields.io/badge/Controller-Joy--Con%202-E6007D?style=for-the-badge)](https://www.nintendo.com/us/store/products/joy-con-2/)
 [![Protocol](https://img.shields.io/badge/Backend-HIDMaestro-6f42c1?style=for-the-badge)](https://github.com/BrikWork/HIDMaestro)
@@ -42,11 +42,22 @@
 
 **这是把游戏主机的硬件，做成了 PC 上真正通用的输入设备。走的就是这条路。**
 
+## v2.2，堂堂更新！
+
+*v2.2, grandly updated!*
+
+- **管理员权限，堂堂就位！** exe 内嵌 `requireAdministrator`，双击自动提权 —— 修好了"普通双击连上却完全无法使用"（HIDMaestro 建设备必需管理员 token）；同时加入 DPI 感知声明，任务栏/托盘图标不再显示成纯色方块。
+- **DPI 数值，堂堂自定义！** 光学鼠标与陀螺仪鼠标各有独立四挡 DPI，每挡既可拖滑块也可直接输数字（1~3200），即时生效并保存；每页配「恢复默认 DPI」按钮，一键把四挡和当前挡位复位到默认第 2 挡。
+- **连接失败，堂堂根治！** 修 GATT 特征未就绪导致的间歇性连接失败（特征级重试），可选命令不再拖垮连接，连接提速到 2~3 秒。
+- **致命 bug，堂堂清除！** 修 GL/GR 两键改造时 `feed_combo` 漏传 `gr` 导致手柄连上全废的问题；并加入调用点完整性静态检查，防止再犯。
+- **使用说明，堂堂清晰！** 鼠标/陀螺仪/宏三个说明弹窗字号放大（13px→15pt）、窗口加大，高 DPI 屏看得清。
+- **旧代码，堂堂清除！** 两个项目目录合并为单一 `Joycon2`，删除全部过时 USB/IP 与 viiper 遗留（体积 142MB→54MB）。
+
 ## v2.1，堂堂更新！
 
 *v2.1, grandly updated!*
 
-- **GL/GR，堂堂兼容！** 充电握把的两个背键（左手 GLL/GRL、右手 GLR/GRR）现已支持：默认无功能，可在「自定义按键」页映射成任意键，并可像 SL/SR 一样绑定与录制宏（C + 背键触发）。握把背键在 0x05 报告的 buttons byte3（bit1=GL、bit0=GR），照权威位表解析；未接握把时恒为 0，完全不影响原有功能。
+- **GL/GR，堂堂兼容！** 充电握把的两个背键 GL（左）/GR（右）—— 全局一对，握装哪只手柄都能读：默认无功能，可在「自定义按键」页映射成任意键，并可像 SL/SR 一样绑定与录制宏（C + 背键触发）。握把背键在 0x05 报告的 buttons byte3（bit1=GL、bit0=GR），照权威位表解析；未接握把时恒为 0，完全不影响原有功能。
 
 ## v2.0，堂堂更新！
 
@@ -109,7 +120,7 @@
 
 **宏指令，堂堂触发！** 一键按下，串好的动作便逐帧还原，无需再手忙脚乱。
 
-- C 键 + SL/SR 触发宏，四个侧键各绑一套；**充电握把 GL/GR 背键同样可绑**（C + 背键触发，共八选一）
+- C 键 + SL/SR 触发宏，四个侧键各绑一套；**充电握把 GL/GR 背键同样可绑**（C + 背键触发，共六选一）
 - GUI 内录制 / 保存 / 开关，宏与按键配置全部持久化，重启不丢
 - 双手柄模式一键同步切换：手柄 / 鼠标 / 陀螺仪
 
@@ -134,10 +145,10 @@
 
 ## 从源码构建
 
-源码在 `D:\Games\Nintendo\tool\Joycon2-hidmaestro`，桥接（C#）与 Python 打包分两步：
+源码在 `D:\Games\Nintendo\tool\Joycon2`，桥接（C#）与 Python 打包分两步：
 
 ```powershell
-cd D:\Games\Nintendo\tool\Joycon2-hidmaestro\_src
+cd D:\Games\Nintendo\tool\Joycon2\_src
 
 # ① 桥接（改过 hidmaestro_bridge 下的 .cs 时）
 dotnet build -c Release -o .\hidmaestro_bridge\buildout .\hidmaestro_bridge
@@ -205,11 +216,22 @@ The result is a control system that **surpasses the NS2 console itself and Windo
 
 **This turns console hardware into a truly universal PC input device. This path, grandly chosen!**
 
+### v2.2, grandly updated!
+
+*v2.2, grandly updated!*
+
+- **Admin rights, grandly in place!** The exe embeds `requireAdministrator` — double-click auto-elevates, fixing "connects but completely unusable" (HIDMaestro needs an admin token to create devices). DPI-awareness declarations stop the taskbar/tray icon from showing as a solid square.
+- **DPI values, grandly customizable!** Optical mouse and gyro mouse each have their own four DPI levels, each adjustable by slider or direct number input (1–3200), applied instantly and saved. A "restore default DPI" button resets all four levels and the current level back to default level 2.
+- **Connection failures, grandly fixed!** GATT characteristic-not-ready retries eliminate intermittent connection failures; optional commands no longer break a connection; connection sped up to 2–3 s.
+- **Fatal bug, grandly removed!** Fixed the `feed_combo` missing-`gr` bug from the GL/GR two-key change that made controllers unusable; added a call-site integrity check to prevent recurrence.
+- **Help dialogs, grandly legible!** Mouse/gyro/macro help dialogs now use larger text (13px→15pt) and a bigger window, readable on high-DPI screens.
+- **Old code, grandly cleared!** The two project folders merged into a single `Joycon2`, removing all obsolete USB/IP and viiper leftovers (142MB→54MB).
+
 ### v2.1, grandly updated!
 
 *v2.1, grandly updated!*
 
-- **GL/GR, grandly supported!** The two grip back buttons (left GLL/GRL, right GLR/GRR) are now supported: unmapped by default, remappable to any key in the Custom Keys page, and recordable as macros just like SL/SR (C + back button to trigger). Grip back buttons live in the 0x05 report's buttons byte3 (bit1=GL, bit0=GR), parsed per the authoritative bit table; with no grip attached they read zero and change nothing.
+- **GL/GR, grandly supported!** The two grip back buttons (a global pair: GL left, GR right; readable from either Joy-Con) are now supported: unmapped by default, remappable to any key in the Custom Keys page, and recordable as macros just like SL/SR (C + back button to trigger). Grip back buttons live in the 0x05 report's buttons byte3 (bit1=GL, bit0=GR), parsed per the authoritative bit table; with no grip attached they read zero and change nothing.
 
 ### v2.0, grandly updated!
 
@@ -272,7 +294,7 @@ This release rebuilds the output layer on HIDMaestro, tears down the old USB/IP 
 
 **Macros, grandly triggering!** One key press replays the whole recorded sequence, frame by frame.
 
-- C + SL/SR triggers, one macro per side key (four total); **grip GL/GR back buttons work too** (C + back button, eight total)
+- C + SL/SR triggers, one macro per side key (four total); **grip GL/GR back buttons work too** (C + back button, six total)
 - Record / save / toggle in the GUI; macros and mappings all persisted
 - Sync all controllers to one mode: gamepad / mouse / gyro
 
@@ -297,10 +319,10 @@ This release rebuilds the output layer on HIDMaestro, tears down the old USB/IP 
 
 ### Build from source
 
-Source: `D:\Games\Nintendo\tool\Joycon2-hidmaestro`. The bridge (C#) and the Python package are two steps:
+Source: `D:\Games\Nintendo\tool\Joycon2`. The bridge (C#) and the Python package are two steps:
 
 ```powershell
-cd D:\Games\Nintendo\tool\Joycon2-hidmaestro\_src
+cd D:\Games\Nintendo\tool\Joycon2\_src
 
 # ① Bridge (only when .cs under hidmaestro_bridge changed)
 dotnet build -c Release -o .\hidmaestro_bridge\buildout .\hidmaestro_bridge

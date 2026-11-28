@@ -24,9 +24,9 @@ def check(name, cond, detail=""):
 
 
 def feed(pair, c=0, l=0, zl=0, r=0, zr=0, sll=0, srl=0, slr=0, srr=0,
-         gll=0, grl=0, glr=0, grr=0):
+         gl=0, gr=0):
     return mm.feed_combo(pair, c, l, zl, r, zr, sll, srl, slr, srr,
-                         gll, grl, glr, grr)
+                         gl, gr)
 
 
 print("=" * 78)
@@ -85,10 +85,8 @@ print("=" * 78)
 check("C+SLR→macro_slr", feed(1, 0) == "" and feed(1, 1, slr=1) == "macro_slr")
 check("C+SLL→macro_sll", feed(1, 0) == "" and feed(1, 1, sll=1) == "macro_sll")
 # 充电握把 GL/GR 只触发宏，不切换模式：触发后无需再按一次复位
-check("C+GLR→macro_glr", feed(1, 0) == "" and feed(1, 1, glr=1) == "macro_glr")
-check("C+GLL→macro_gll", feed(1, 0) == "" and feed(1, 1, gll=1) == "macro_gll")
-check("C+GRL→macro_grl", feed(1, 0) == "" and feed(1, 1, grl=1) == "macro_grl")
-check("C+GRR→macro_grr", feed(1, 0) == "" and feed(1, 1, grr=1) == "macro_grr")
+check("C+GL→macro_gl", feed(1, 0) == "" and feed(1, 1, gl=1) == "macro_gl")
+check("C+GR→macro_gr", feed(1, 0) == "" and feed(1, 1, gr=1) == "macro_gr")
 
 print()
 print("=" * 78)
@@ -131,6 +129,32 @@ mm.feed_dpi_keys(1, True, False, both_in_pointer=False)
 mm.feed_dpi_keys(1, False, False, both_in_pointer=False)
 check("单柄到顶循环回1挡", mm.get_dpi_index(1) == 0)
 check("挡位标签", "DPI" in mm.get_dpi_label(1))
+
+print()
+print("=" * 78)
+print("E2. 自定义 DPI 数值（两种模式独立 / clamp / scale）")
+print("=" * 78)
+# 默认挡位值
+check("光学默认2挡=800", mm.get_dpi_value(1, 1, mm.MODE_MOUSE) == 800)
+check("陀螺默认2挡=800", mm.get_dpi_value(1, 1, mm.MODE_GYRO) == 800)
+# 设置光学 2 挡为 1200，陀螺仪不受影响
+mm.set_dpi_value(1, 1, 1200, mm.MODE_MOUSE, persist=False)
+check("光学2挡改1200", mm.get_dpi_value(1, 1, mm.MODE_MOUSE) == 1200)
+check("两模式独立(陀螺仍800)", mm.get_dpi_value(1, 1, mm.MODE_GYRO) == 800)
+# scale 按自定义值算：1200/800=1.5x
+mm.get_config(1)["mouse_dpi_index"] = 1
+check("光学scale=1.5x", abs(mm.get_dpi_scale(1, mm.MODE_MOUSE) - 1.5) < 1e-6)
+check("陀螺scale=1.0x", abs(mm.get_dpi_scale(1, mm.MODE_GYRO) - 1.0) < 1e-6)
+# clamp：上限 3200，下限 1
+check("clamp上限", mm.set_dpi_value(1, 0, 99999, mm.MODE_MOUSE, persist=False) == 3200)
+check("clamp下限", mm.set_dpi_value(1, 0, -5, mm.MODE_MOUSE, persist=False) == 1)
+# 恢复默认按钮：四挡数值 + 挡位索引一起复位
+mm.set_dpi_value(1, 2, 2222, mm.MODE_MOUSE, persist=False)
+mm.get_config(1)["mouse_dpi_index"] = 3
+mm.reset_dpi(1, mm.MODE_MOUSE, persist=False)
+check("恢复默认:挡位回第2挡", mm.get_dpi_index(1) == 1)
+check("恢复默认:3挡回1600", mm.get_dpi_value(1, 2, mm.MODE_MOUSE) == 1600)
+check("恢复默认:1挡回400", mm.get_dpi_value(1, 0, mm.MODE_MOUSE) == 400)
 
 print()
 print("=" * 78)
@@ -184,6 +208,28 @@ check("宏保存", name == "m1" and mm.get_config(1)["macros"]["m1"] == [mm.ACT_
 check("宏默认关闭", mm.is_macro_enabled(1) is False)
 mm.set_option(1, "macro_enabled", True, persist=False)
 check("宏可开启", mm.is_macro_enabled(1) is True)
+
+print()
+print("=" * 78)
+print("I. feed_combo 调用点参数完整性（★ 防签名漂移导致手柄全废）")
+print("=" * 78)
+# 教训：曾把 feed_combo 签名改成 (…, gl, gr)，但 duo_joycon 调用处漏传 gr，
+# 结果每帧通知处理抛 TypeError、手柄完全失效，而纯函数单测却全绿。
+# 这里用 AST 扫描所有调用点，确保关键字参数与签名一致。
+import ast
+_required_kwargs = {"c", "l", "zl", "r", "zr", "sll", "srl", "slr", "srr", "gl", "gr"}
+for rel in ("control_type/duo_joycon.py", "control_type/single_joycon.py"):
+    src = (ROOT / rel).read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    calls = [n for n in ast.walk(tree)
+             if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Attribute)
+             and n.func.attr == "feed_combo"]
+    check(f"{rel}: 找到 feed_combo 调用", len(calls) >= 1)
+    for call in calls:
+        kws = {k.arg for k in call.keywords}
+        missing = _required_kwargs - kws
+        check(f"{rel}: 调用参数齐全", not missing, f"缺 {sorted(missing)}")
 
 print()
 print("=" * 78)
